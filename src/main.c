@@ -317,6 +317,9 @@ static MmResult init_prompt() {
     ON_FAILURE_RETURN(get_banner(banner, sizeof(banner)));
     ON_FAILURE_RETURN(display_puts(banner));
     ON_FAILURE_RETURN(display_puts("\r\n\r\n"));
+#if defined(ESP_PLATFORM)
+    ON_FAILURE_RETURN(display_puts("Fn+Esc: back to the launcher.\r\n\r\n"));
+#endif
     ON_FAILURE_LOG(prompt_restore_history(""));
     return kOk;
 }
@@ -387,7 +390,7 @@ MmResult init_log() {
                         logger_level_from_string(mmb_args.log)));
     }
 
-#if !defined(__ANDROID__)
+#if !defined(__ANDROID__) && !defined(ESP_PLATFORM)
     if (logger_min_level != kLoggerLevelNone) {
         ON_FAILURE_RETURN(logger_init("mmb4l.log"));
     }
@@ -463,7 +466,7 @@ int main(int argc, char *argv[]) {
         exit(EX_OK);
     }
 
-#if defined(__ANDROID__)
+#if defined(__ANDROID__) || defined(ESP_PLATFORM)
     ON_FAILURE_EXIT(keybuf_init());
 #else
     // Initialise the tty console.
@@ -483,7 +486,7 @@ int main(int argc, char *argv[]) {
     init_mmbasic_config_dir();
     init_options();
 
-#if defined(__ANDROID__)
+#if defined(__ANDROID__) || defined(ESP_PLATFORM)
     mmb_state.default_simulate = kSimulatePicocalc;
 #else
     mmb_state.default_simulate =

@@ -173,7 +173,7 @@ static const ModeDefinition PICOMITE_VGA_MODES[] = {
 };
 
 static bool graphics_initialised = false;
-MmSurface graphics_surfaces[GRAPHICS_MAX_SURFACES] = { 0 };
+MMB4L_LARGE_BSS MmSurface graphics_surfaces[GRAPHICS_MAX_SURFACES];
 MmSurface* graphics_current = NULL;
 MmGraphicsColour graphics_fcolour = RGB_WHITE;
 MmGraphicsColour graphics_bcolour = RGB_BLACK;
@@ -451,6 +451,12 @@ void graphics_refresh_windows() {
         // Upload pixels to GPU. Uses streaming texture + LockTexture for better performance
         // than SDL_UpdateTexture. Each surface has its own renderer so RenderPresent is
         // called per-window. pitch may differ from width*4 due to GPU row alignment.
+#if defined(ESP_PLATFORM)
+        // The badge's display engine reads the surface itself: no copy into a texture.
+        SDL_ESP_PresentPixels((SDL_Renderer *) s->renderer, s->pixels, s->width, s->height);
+        s->dirty = false;
+        continue;
+#endif
         void *pixels;
         int pitch;
         SDL_LockTexture((SDL_Texture *) s->texture, NULL, &pixels, &pitch);

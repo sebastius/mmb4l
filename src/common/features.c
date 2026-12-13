@@ -244,7 +244,7 @@ MmResult features_init(Features *features, OptionsSimulate simulate) {
     memcpy(features, new_features, sizeof(Features));
     mmb_options.console = features->console; // TODO: Huh?
 
-#if defined(__ANDROID__)
+#if defined(__ANDROID__) || defined(ESP_PLATFORM)
     mmb_options.console = kScreen;
 #endif
 

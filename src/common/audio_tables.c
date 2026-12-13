@@ -42,6 +42,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 *******************************************************************************/
 
+#include "../Configuration.h"
 #include "audio_tables.h"
 
 #include <stdint.h>
@@ -63,9 +64,9 @@ const int mapping[MAPPING_TABLE_SIZE] = {
 
 const uint16_t white_noise_table[2] = { 0 };
 
-/*const*/ uint16_t null_table[4096] = { 0 };
+MMB4L_LARGE_BSS /*const*/ uint16_t null_table[4096];
 
-/*const*/ uint16_t periodic_noise_table[4096] = { 0 };
+MMB4L_LARGE_BSS /*const*/ uint16_t periodic_noise_table[4096];
 
 const uint16_t square_table[WAVEFORM_TABLE_SIZE] = {
     100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,

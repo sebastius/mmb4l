@@ -51,6 +51,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include <SDL.h>
 
+#include "../Configuration.h"
 #include "audio.h"
 #include "audio_tables.h"
 #include "cstring.h"
@@ -121,7 +122,7 @@ static float audio_phase_ac[2][MAXSOUNDS] = {0};
 static float audio_phase_m[2][MAXSOUNDS] = {0};
 static int audio_sound_volume[2][MAXSOUNDS] = {0};
 static uint64_t audio_tone_duration;
-static char audio_track_list[MAX_TRACKS][STRINGSIZE];
+MMB4L_LARGE_BSS static char audio_track_list[MAX_TRACKS][STRINGSIZE];
 static int audio_track_current = -1;
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -137,7 +138,7 @@ static AudioBuffer audio_buf[2] = {0};
 static AudioBuffer *audio_fill_buf = NULL;
 static AudioBuffer *audio_play_buf = NULL;
 static drwav audio_wav_struct;
-static drmp3 audio_mp3_struct;
+MMB4L_LARGE_BSS static drmp3 audio_mp3_struct;
 static drflac *audio_flac_struct = NULL;
 static SDL_AudioSpec audio_current_spec;
 static int audio_dummy_data;
@@ -146,7 +147,7 @@ static int audio_dummy_data;
 // Variables used by PLAY MODFILE
 ////////////////////////////////////////////////////////////////////////////////
 static char *audio_mod_buf = NULL;
-static modcontext audio_mod_context = {0};
+MMB4L_LARGE_BSS static modcontext audio_mod_context;
 
 /** Set true to continuously loop MOD file. */
 static bool audio_mod_loop = true;
@@ -1205,6 +1206,18 @@ MmResult audio_play_wav(const char *filename, const char *interrupt) {
 
 MmResult audio_background_tasks() {
     if (!audio_initialised) return kOk;
+
+    // This runs after every statement: when nothing plays, return without taking the audio lock.
+    switch (audio_state) {
+        case P_FLAC:
+        case P_MOD:
+        case P_MP3:
+        case P_WAV:
+        case P_TONE:
+            break;
+        default:
+            return kOk;
+    }
 
     SDL_LockAudio();
 

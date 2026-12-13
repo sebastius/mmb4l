@@ -61,7 +61,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 bool memory_initialised = false;
 
 // memory for the program
-char ProgMemory[PROG_FLASH_SIZE];
+MMB4L_LARGE_BSS char ProgMemory[PROG_FLASH_SIZE];
 
 static uint32_t *mmap;
 static size_t memory_map_size;

@@ -221,7 +221,7 @@ MmResult cmd_run_parse_args(const char *p, OptionsSimulate *simulate, char *file
 void cmd_run(void) {
     // LOG_FN_ENTRY("cmdline=\"%s\"", cmdline);
 
-#if defined(__ANDROID__)
+#if defined(__ANDROID__) || defined(ESP_PLATFORM)
     OptionsSimulate simulate = kSimulatePicocalc;
 #else
     OptionsSimulate simulate = kSimulateMmb4l;
@@ -243,7 +243,7 @@ void cmd_run(void) {
     ON_FAILURE_ERROR(program_load_file(filename));
     ON_FAILURE_ERROR(ClearRuntime());
     TraceOn = trace_on_bak;
-#if defined(__ANDROID__)
+#if defined(__ANDROID__) || defined(ESP_PLATFORM)
     simulate = kSimulatePicocalc;
 #endif
     ON_FAILURE_ERROR(SwitchPlatform(simulate));

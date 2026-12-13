@@ -46,6 +46,15 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include "Version.h"
 
+// Large tables that need not be in the fastest memory: on the ESP32-P4 they go to PSRAM.
+#if !defined(MMB4L_LARGE_BSS)
+#if defined(ESP_PLATFORM)
+#define MMB4L_LARGE_BSS __attribute__((section(".ext_ram.bss")))
+#else
+#define MMB4L_LARGE_BSS
+#endif
+#endif
+
 #define MMFLOAT double                              // precision of all floating point operations
 #define MMINTEGER int64_t
 #define UNSIGNED_MMINTEGER uint64_t

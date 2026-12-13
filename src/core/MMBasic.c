@@ -2621,12 +2621,12 @@ MmResult ClearRuntime(void) {
     mmb_options.default_type = T_NBR;
     mmb_options.codepage = NULL;
     mmb_options.simulate = mmb_state.default_simulate;
-#if defined(__ANDROID__)
+#if defined(__ANDROID__) || defined(ESP_PLATFORM)
     mmb_options.simulate = kSimulatePicocalc;
 #endif
     ON_FAILURE_RETURN(features_init(&mmb_features, mmb_options.simulate));
     // LOG_DEBUG("mmb_options.console=%d", mmb_options.console);
-#if defined(__ANDROID__)
+#if defined(__ANDROID__) || defined(ESP_PLATFORM)
     (void) graphics_set_mode(1, 32, RGB_BLACK);
 #endif
     ON_FAILURE_RETURN(graphics_reset());
@@ -3122,12 +3122,14 @@ void perform_background_tasks() {
         longjmp(mark, JMP_BREAK);  // jump back to the input prompt
     }
 
+#if !defined(ESP_PLATFORM)  // no serial ports there yet; this loop costs time after every statement
     // Pump all the serial port connections for input.
     for (int fnbr = 1; fnbr <= MAXOPENFILES; ++fnbr) {
         if (streamio_is_serial(fnbr)) {
             serial_pump_input(fnbr);
         }
     }
+#endif
 
     events_pump();
     graphics_refresh_windows();

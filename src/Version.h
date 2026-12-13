@@ -81,6 +81,10 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
     #define __mmb4l__
     #define MM_ARCH "RISC OS"
     #define ENV32BIT
+#elif defined(ESP_PLATFORM)
+    #define __mmb4l__
+    #define MM_ARCH "ESP32-P4"
+    #define ENV32BIT
 #elif defined(_WIN32)
     #define __mmb4l__
     #define MM_ARCH "Windows x86_64"
